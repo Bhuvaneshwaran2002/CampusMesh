@@ -5,3 +5,8 @@
 
 **/*.bak
 **/application-local.properties
+**/.env*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks

@@ -10,6 +10,8 @@ import java.util.Map;
 public class NotificationRepository {
 
     private final JdbcTemplate jdbcTemplate;
+    @org.springframework.beans.factory.annotation.Value("${app.events.outbox-enabled:true}")
+    private boolean outboxEnabled = true;
 
     public NotificationRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -32,6 +34,7 @@ public class NotificationRepository {
                 """;
 
         int created=jdbcTemplate.update(sql,userId,message,type);
+        if (!outboxEnabled) return created;
         var id=java.util.UUID.randomUUID();
         jdbcTemplate.update("""
             insert into booking_outbox(event_id,payload)

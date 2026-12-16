@@ -25,6 +25,8 @@ public class KafkaProducerService {
     private final org.springframework.jdbc.core.JdbcTemplate db;
     private final KafkaNotificationConsumer consumer;
     @org.springframework.beans.factory.annotation.Value("${app.events.publish:true}") boolean enabled;
+    @org.springframework.beans.factory.annotation.Value("${app.events.outbox-enabled:true}")
+    private boolean outboxEnabled = true;
 
     @org.springframework.scheduling.annotation.Scheduled(fixedDelayString="${app.events.interval:5000}",initialDelay=5000)
     public void publish(){
@@ -51,7 +53,10 @@ public class KafkaProducerService {
         try {
             String json = objectMapper.writeValueAsString(event);
 
-            db.update("insert into booking_outbox(event_id,payload) values (?,?)",event.eventId(),json);
+            if (outboxEnabled) {
+                db.update("insert into booking_outbox(event_id,payload) values (?,?)",event.eventId(),json);
+            }
+            // The inbox is delivered in the caller's transaction even without Kafka.
             consumer.consume(json);
 
         } catch (JsonProcessingException exception) {

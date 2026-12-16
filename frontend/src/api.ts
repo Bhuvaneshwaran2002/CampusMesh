@@ -13,7 +13,8 @@ import type {
 const baseURL = import.meta.env.VITE_API_BASE_URL || "/api";
 export const apiClient = axios.create({
   baseURL,
-  timeout: 15_000,
+  // A sleeping Render web service can take about a minute to start.
+  timeout: baseURL.startsWith("https://") ? 120_000 : 15_000,
   headers: { Accept: "application/json" },
 });
 apiClient.interceptors.request.use((config) => {

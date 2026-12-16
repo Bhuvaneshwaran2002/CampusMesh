@@ -5,3 +5,10 @@ coverage
 .env.*
 !.env.example
 *.log
+**/.env*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+playwright-report
+test-results
