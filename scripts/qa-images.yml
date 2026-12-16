@@ -1,0 +1,5 @@
+services:
+  campusmesh:
+    image: campusmesh-campusmesh:latest
+  frontend:
+    image: campusmesh-frontend:latest
